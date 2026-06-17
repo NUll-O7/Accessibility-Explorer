@@ -1,0 +1,382 @@
+[
+    {
+        "id": "buttons-icon-only",
+        "title": "Icon-Only Buttons",
+        "category": "buttonsAndLabels",
+        "difficulty": "beginner",
+        "shortDescription": "Icon buttons without labels are invisible to VoiceOver users.",
+        "badDescription": "These buttons use SF Symbols without accessibilityLabel. VoiceOver reads the raw symbol name (e.g., 'cart, button') which is confusing or meaningless.",
+        "fixedDescription": "Each button has a clear accessibilityLabel describing its purpose, and an accessibilityHint explaining what happens on activation.",
+        "developerNotes": "Always add accessibilityLabel to icon-only buttons. SF Symbol names are NOT suitable accessibility labels — they describe the image, not the action.",
+        "accessibilityAPIs": ["accessibilityLabel", "accessibilityHint"],
+        "testingTips": [
+            "Turn on VoiceOver (triple-click side button or ask Siri).",
+            "Swipe right through each button.",
+            "In the Bad version, VoiceOver reads symbol names like 'cart' or 'magnifyingglass'.",
+            "In the Fixed version, VoiceOver reads clear labels like 'Shopping Cart' and 'Search'."
+        ],
+        "badCodeSnippet": "Button(action: { openCart() }) {\n    Image(systemName: \"cart\")\n}\n// VoiceOver reads: \"cart, button\" ❌",
+        "fixedCodeSnippet": "Button(action: { openCart() }) {\n    Image(systemName: \"cart\")\n}\n.accessibilityLabel(\"Shopping Cart\")\n.accessibilityHint(\"Opens your shopping cart\")\n// VoiceOver reads: \"Shopping Cart, button.\n//   Opens your shopping cart\" ✅"
+    },
+    {
+        "id": "buttons-decorative-images",
+        "title": "Decorative vs Informative Images",
+        "category": "buttonsAndLabels",
+        "difficulty": "beginner",
+        "shortDescription": "Decorative images clutter VoiceOver; informative images need descriptions.",
+        "badDescription": "A decorative background image is exposed to VoiceOver (announced as 'image'), while an informative chart image has no description, leaving VoiceOver users with zero context.",
+        "fixedDescription": "Decorative images are hidden with accessibilityHidden(true) or Image(decorative:). Informative images have descriptive accessibilityLabel values.",
+        "developerNotes": "Ask yourself: 'If I removed this image, would the user lose information?' If no → decorative (hide it). If yes → informative (label it). Use Image(decorative:) for decorative images as a cleaner alternative to .accessibilityHidden(true).",
+        "accessibilityAPIs": ["accessibilityHidden", "Image(decorative:)", "accessibilityLabel"],
+        "testingTips": [
+            "Enable VoiceOver and swipe through both versions.",
+            "In the Bad version, VoiceOver stops on the decorative image and reads 'image' with no useful info.",
+            "In the Fixed version, the decorative image is skipped entirely, and the informative image reads its description."
+        ],
+        "badCodeSnippet": "// Decorative image: VoiceOver stops here needlessly\nImage(\"background_pattern\")\n    .resizable()\n\n// Informative image: VoiceOver reads just \"image\"\nImage(\"sales_chart\")\n    .resizable()",
+        "fixedCodeSnippet": "// Decorative: hidden from VoiceOver\nImage(decorative: \"background_pattern\")\n    .resizable()\n\n// Informative: labeled for VoiceOver\nImage(\"sales_chart\")\n    .resizable()\n    .accessibilityLabel(\"Sales chart showing 20% growth in Q3\")"
+    },
+    {
+        "id": "buttons-toggle-state",
+        "title": "Toggle State Buttons",
+        "category": "buttonsAndLabels",
+        "difficulty": "intermediate",
+        "shortDescription": "Buttons with state (favorite, like) must communicate their current state.",
+        "badDescription": "A favorite button changes its icon between heart and heart.fill, but VoiceOver just reads 'heart, button' or 'heart.fill, button' — the user can't tell if the item is already favorited.",
+        "fixedDescription": "The button's accessibilityLabel changes with state ('Add to favorites' vs 'Remove from favorites'), and the isSelected trait is applied when active.",
+        "developerNotes": "For toggle-style buttons, update the accessibilityLabel to reflect the ACTION the user can take (not the current state). Add .isSelected trait when the toggle is active. Consider also using accessibilityValue for the current state.",
+        "accessibilityAPIs": ["accessibilityLabel", "accessibilityAddTraits", ".isSelected"],
+        "testingTips": [
+            "Enable VoiceOver and navigate to the favorite button.",
+            "Activate it (double-tap) and listen for the label change.",
+            "In the Bad version, the label stays the same regardless of state.",
+            "In the Fixed version, the label clearly indicates the available action."
+        ],
+        "badCodeSnippet": "Button(action: { isFavorited.toggle() }) {\n    Image(systemName:\n        isFavorited ? \"heart.fill\" : \"heart\")\n}\n// VoiceOver reads: \"heart, button\" or\n//   \"heart.fill, button\" — unclear! ❌",
+        "fixedCodeSnippet": "Button(action: { isFavorited.toggle() }) {\n    Image(systemName:\n        isFavorited ? \"heart.fill\" : \"heart\")\n}\n.accessibilityLabel(\n    isFavorited\n        ? \"Remove from favorites\"\n        : \"Add to favorites\"\n)\n.accessibilityAddTraits(\n    isFavorited ? .isSelected : []\n)\n// VoiceOver reads: \"Add to favorites, button\" ✅"
+    },
+    {
+        "id": "buttons-tap-gesture",
+        "title": "Tap Gesture Text",
+        "category": "buttonsAndLabels",
+        "difficulty": "beginner",
+        "shortDescription": "Using onTapGesture on Text hides interactivity from VoiceOver.",
+        "badDescription": "A Text view styled to look like a link uses onTapGesture instead of Button. VoiceOver treats it as static text — it won't announce 'button' and users can't double-tap to activate it.",
+        "fixedDescription": "The tappable text is wrapped in a proper Button. VoiceOver announces it as a button and users can activate it with a double-tap.",
+        "developerNotes": "Never use onTapGesture for interactive elements. Always use Button, Link, or NavigationLink. If you must use onTapGesture (rare), manually add .accessibilityAddTraits(.isButton) and .accessibilityAction { ... }.",
+        "accessibilityAPIs": ["Button", "accessibilityAddTraits", ".isButton"],
+        "testingTips": [
+            "Enable VoiceOver and swipe to the tappable text.",
+            "In the Bad version, VoiceOver reads it as static text with no 'button' announcement.",
+            "Try double-tapping — it may not work with VoiceOver active.",
+            "In the Fixed version, VoiceOver clearly announces 'button' and double-tap works."
+        ],
+        "badCodeSnippet": "Text(\"Learn More\")\n    .foregroundStyle(.blue)\n    .onTapGesture {\n        showDetails = true\n    }\n// VoiceOver: \"Learn More\" — no button trait ❌",
+        "fixedCodeSnippet": "Button(\"Learn More\") {\n    showDetails = true\n}\n// VoiceOver: \"Learn More, button\" ✅\n\n// Or with custom styling:\nButton(action: { showDetails = true }) {\n    Text(\"Learn More\")\n        .foregroundStyle(.blue)\n}"
+    },
+    {
+        "id": "cards-info-card",
+        "title": "Information Card",
+        "category": "cardsAndGrouping",
+        "difficulty": "intermediate",
+        "shortDescription": "Ungrouped card content requires excessive VoiceOver swipes.",
+        "badDescription": "A product card with image, title, price, and rating is laid out as separate views. VoiceOver treats each piece as a distinct element, requiring 4+ swipes to read one card — tedious in a list of many cards.",
+        "fixedDescription": "The card uses accessibilityElement(children: .combine) to merge all children into a single VoiceOver element. One swipe reads the entire card.",
+        "developerNotes": "Use .combine when a group of views represents a single logical unit (e.g., a card, a row). Use .ignore when you want to provide a completely custom label instead. The goal is to minimize swipe count without losing information.",
+        "accessibilityAPIs": ["accessibilityElement(children: .combine)", "accessibilityElement(children: .ignore)", "accessibilityLabel"],
+        "testingTips": [
+            "Enable VoiceOver and navigate through the card list.",
+            "Count the swipes needed to read one card in the Bad version (4+).",
+            "In the Fixed version, one swipe reads the entire card.",
+            "Verify all card information is still announced."
+        ],
+        "badCodeSnippet": "HStack {\n    Image(systemName: \"bag.fill\")\n    VStack(alignment: .leading) {\n        Text(\"Wireless Headphones\")\n        Text(\"$79.99\")\n        Text(\"★★★★☆\")\n    }\n}\n// VoiceOver: 4 separate elements = 4 swipes ❌",
+        "fixedCodeSnippet": "HStack {\n    Image(systemName: \"bag.fill\")\n    VStack(alignment: .leading) {\n        Text(\"Wireless Headphones\")\n        Text(\"$79.99\")\n        Text(\"★★★★☆\")\n    }\n}\n.accessibilityElement(children: .combine)\n// VoiceOver: \"bag.fill, Wireless Headphones,\n//   $79.99, 4 out of 5 stars\" — one swipe ✅"
+    },
+    {
+        "id": "cards-tappable",
+        "title": "Tappable Card",
+        "category": "cardsAndGrouping",
+        "difficulty": "intermediate",
+        "shortDescription": "Tappable cards must expose their button role and combined content.",
+        "badDescription": "A card that navigates to a detail screen uses onTapGesture. VoiceOver doesn't know it's interactive. Children are also not grouped, so users swipe through each child individually.",
+        "fixedDescription": "The card uses Button or NavigationLink (which automatically provides the button trait), and groups content with accessibilityElement(children: .combine).",
+        "developerNotes": "For cards that navigate, use NavigationLink or Button. Combine with accessibilityElement(children: .combine) to group the card content. If using Button, ensure the entire card is the tap target, not just one part.",
+        "accessibilityAPIs": ["accessibilityElement(children: .combine)", "accessibilityAddTraits(.isButton)", "NavigationLink"],
+        "testingTips": [
+            "Enable VoiceOver and swipe to the card.",
+            "In the Bad version, VoiceOver doesn't announce 'button' — the card seems non-interactive.",
+            "In the Fixed version, VoiceOver announces the combined content plus 'button'.",
+            "Double-tap should navigate in the Fixed version."
+        ],
+        "badCodeSnippet": "VStack(alignment: .leading) {\n    Text(\"SwiftUI Basics\")\n    Text(\"Learn the fundamentals\")\n    Text(\"12 lessons\")\n}\n.onTapGesture {\n    navigateToDetail()\n}\n// VoiceOver: 3 separate elements,\n//   none announced as button ❌",
+        "fixedCodeSnippet": "Button(action: { navigateToDetail() }) {\n    VStack(alignment: .leading) {\n        Text(\"SwiftUI Basics\")\n        Text(\"Learn the fundamentals\")\n        Text(\"12 lessons\")\n    }\n}\n.accessibilityElement(children: .combine)\n.accessibilityHint(\"Opens course details\")\n// VoiceOver: \"SwiftUI Basics, Learn the\n//   fundamentals, 12 lessons, button\" ✅"
+    },
+    {
+        "id": "cards-with-actions",
+        "title": "Card with Actions",
+        "category": "cardsAndGrouping",
+        "difficulty": "advanced",
+        "shortDescription": "Cards with multiple actions need accessibilityAction for each action.",
+        "badDescription": "A card has separate Share and Delete buttons inside it. When the card is grouped for VoiceOver, those button actions become unreachable — the user can only activate the primary card tap, losing access to Share and Delete.",
+        "fixedDescription": "Custom accessibilityAction entries are added for Share and Delete. VoiceOver users can access them by swiping up/down through the Actions rotor.",
+        "developerNotes": "When grouping a card with .combine or .ignore, internal buttons are hidden from VoiceOver. Add them back as custom actions with accessibilityAction(named:). Users access these via the VoiceOver Actions rotor (swipe up/down).",
+        "accessibilityAPIs": ["accessibilityAction(named:)", "accessibilityElement(children: .ignore)", "accessibilityLabel"],
+        "testingTips": [
+            "Enable VoiceOver and navigate to the card.",
+            "Use the VoiceOver rotor (two-finger rotate) to switch to 'Actions'.",
+            "Swipe up/down to cycle through available actions.",
+            "In the Bad version, Share and Delete are not available.",
+            "In the Fixed version, all actions are discoverable via the rotor."
+        ],
+        "badCodeSnippet": "VStack {\n    Text(\"Meeting Notes\")\n    Text(\"Updated 2 hours ago\")\n    HStack {\n        Button(\"Share\") { share() }\n        Button(\"Delete\") { delete() }\n    }\n}\n.accessibilityElement(children: .combine)\n// Share and Delete buttons are swallowed\n//   by .combine — unreachable! ❌",
+        "fixedCodeSnippet": "VStack {\n    Text(\"Meeting Notes\")\n    Text(\"Updated 2 hours ago\")\n}\n.accessibilityElement(children: .ignore)\n.accessibilityLabel(\"Meeting Notes, updated 2 hours ago\")\n.accessibilityAddTraits(.isButton)\n.accessibilityAction { openNote() }\n.accessibilityAction(named: \"Share\") { share() }\n.accessibilityAction(named: \"Delete\") { delete() }\n// VoiceOver: rotor shows Open, Share, Delete ✅"
+    },
+    {
+        "id": "forms-text-field-labels",
+        "title": "Text Field Labels",
+        "category": "formsAndInput",
+        "difficulty": "beginner",
+        "shortDescription": "Placeholder-only labels disappear when the user starts typing.",
+        "badDescription": "Text fields use only placeholder text as labels. Once the user begins typing, the placeholder disappears and VoiceOver has no label to read — the user forgets which field they're in.",
+        "fixedDescription": "Each text field has a persistent label above it using LabeledContent or a Text label. The accessibilityLabel is always available regardless of typing state.",
+        "developerNotes": "Never rely solely on placeholder text as a label. Placeholders should show format hints (e.g., 'john@example.com'), not field names. Use SwiftUI's built-in label parameter or a visible Text label above the field.",
+        "accessibilityAPIs": ["accessibilityLabel", "TextField(_:text:prompt:)"],
+        "testingTips": [
+            "Enable VoiceOver and navigate to each text field.",
+            "Start typing in a field, then navigate away and back.",
+            "In the Bad version, VoiceOver reads nothing useful once placeholder disappears.",
+            "In the Fixed version, VoiceOver always reads the field label."
+        ],
+        "badCodeSnippet": "TextField(\"Email\", text: $email)\nTextField(\"Password\", text: $password)\n// When typing, placeholder vanishes.\n// VoiceOver: \"Text field\" — which field? ❌",
+        "fixedCodeSnippet": "VStack(alignment: .leading) {\n    Text(\"Email\")\n        .font(.subheadline)\n    TextField(\n        \"Email\",\n        text: $email,\n        prompt: Text(\"john@example.com\")\n    )\n    .accessibilityLabel(\"Email\")\n}\n// VoiceOver always reads: \"Email, text field\" ✅"
+    },
+    {
+        "id": "forms-slider-value",
+        "title": "Slider with Value",
+        "category": "formsAndInput",
+        "difficulty": "intermediate",
+        "shortDescription": "Sliders need accessibilityValue to describe their current position.",
+        "badDescription": "A brightness slider shows the numeric value visually but doesn't provide it to VoiceOver. Users can adjust the slider but have no idea what value they're setting.",
+        "fixedDescription": "The slider uses accessibilityValue to announce the current value in human-readable format, and accessibilityLabel to describe what the slider controls.",
+        "developerNotes": "Always provide accessibilityValue for sliders, steppers, and progress indicators. Format the value in human-readable terms (e.g., '75 percent' not '0.75'). SwiftUI's Slider has a built-in label parameter — use it.",
+        "accessibilityAPIs": ["accessibilityValue", "accessibilityLabel", "Slider(value:in:label:)"],
+        "testingTips": [
+            "Enable VoiceOver and navigate to the slider.",
+            "Swipe up/down to adjust the value.",
+            "In the Bad version, VoiceOver reads '53%' or similar raw value.",
+            "In the Fixed version, VoiceOver reads 'Brightness, 75 percent, adjustable'."
+        ],
+        "badCodeSnippet": "HStack {\n    Text(\"Brightness\")\n    Slider(value: $brightness, in: 0...100)\n    Text(\"\\(Int(brightness))%\")\n}\n// VoiceOver: \"53%\" — what does this control? ❌",
+        "fixedCodeSnippet": "Slider(value: $brightness, in: 0...100) {\n    Text(\"Brightness\")\n} minimumValueLabel: {\n    Image(systemName: \"sun.min\")\n} maximumValueLabel: {\n    Image(systemName: \"sun.max\")\n}\n.accessibilityValue(\"\\(Int(brightness)) percent\")\n// VoiceOver: \"Brightness, 75 percent,\n//   adjustable\" ✅"
+    },
+    {
+        "id": "forms-validation-errors",
+        "title": "Form Validation Errors",
+        "category": "formsAndInput",
+        "difficulty": "advanced",
+        "shortDescription": "Validation errors must move VoiceOver focus to the error message.",
+        "badDescription": "When form submission fails, an error message appears visually below the field. But VoiceOver focus stays on the Submit button — the user has no idea an error appeared or which field needs fixing.",
+        "fixedDescription": "On validation failure, @AccessibilityFocusState programmatically moves VoiceOver focus to the error message. The error is also associated with the relevant field.",
+        "developerNotes": "Use @AccessibilityFocusState to move VoiceOver focus to error messages on validation failure. This is the most impactful single improvement you can make to form accessibility. Also consider using accessibilityHint on the error to explain how to fix it.",
+        "accessibilityAPIs": ["@AccessibilityFocusState", "accessibilityFocused", "accessibilityLabel"],
+        "testingTips": [
+            "Enable VoiceOver, leave the email field empty, and tap Submit.",
+            "In the Bad version, VoiceOver stays on Submit — you won't hear the error.",
+            "In the Fixed version, VoiceOver focus jumps to the error and reads it aloud.",
+            "Navigate back to the field and verify VoiceOver reads the field label correctly."
+        ],
+        "badCodeSnippet": "@State private var showError = false\n\nVStack {\n    TextField(\"Email\", text: $email)\n    if showError {\n        Text(\"Email is required\")\n            .foregroundStyle(.red)\n    }\n    Button(\"Submit\") {\n        showError = email.isEmpty\n    }\n}\n// Error appears but VoiceOver stays on button ❌",
+        "fixedCodeSnippet": "@State private var showError = false\n@AccessibilityFocusState\nprivate var isErrorFocused: Bool\n\nVStack {\n    TextField(\"Email\", text: $email)\n        .accessibilityLabel(\"Email\")\n    if showError {\n        Text(\"Email is required\")\n            .foregroundStyle(.red)\n            .accessibilityFocused($isErrorFocused)\n    }\n    Button(\"Submit\") {\n        if email.isEmpty {\n            showError = true\n            isErrorFocused = true // Moves focus ✅\n        }\n    }\n}"
+    },
+    {
+        "id": "forms-dynamic-type",
+        "title": "Dynamic Type Adaptation",
+        "category": "formsAndInput",
+        "difficulty": "intermediate",
+        "shortDescription": "Horizontal layouts must adapt for accessibility text sizes.",
+        "badDescription": "A row with an icon, title, and price uses a fixed HStack that truncates or clips content when the user has larger text sizes (AX1–AX5). Essential information becomes unreadable.",
+        "fixedDescription": "The layout checks dynamicTypeSize and switches from HStack to VStack at accessibility sizes. @ScaledMetric is used for padding and icon sizes that need to grow with text.",
+        "developerNotes": "Use @Environment(\\.dynamicTypeSize) and .isAccessibilitySize to detect when to switch layouts. Use AnyLayout or ViewThatFits for adaptive layouts. Never use fixed heights (.frame(height: 44)) for text containers — use minHeight instead.",
+        "accessibilityAPIs": ["@Environment(\\.dynamicTypeSize)", ".isAccessibilitySize", "@ScaledMetric", "ViewThatFits"],
+        "testingTips": [
+            "Go to Settings > Accessibility > Display & Text Size > Larger Text.",
+            "Enable larger sizes and set to AX3 or AX5.",
+            "In the Bad version, text is truncated or overlaps.",
+            "In the Fixed version, the layout switches to vertical and all text is readable."
+        ],
+        "badCodeSnippet": "HStack {\n    Image(systemName: \"star.fill\")\n        .frame(width: 24, height: 24)\n    Text(\"Premium Wireless Headphones\")\n    Spacer()\n    Text(\"$299.99\")\n}\n.frame(height: 44)\n// At AX3+: text truncated, clipped ❌",
+        "fixedCodeSnippet": "@ScaledMetric private var iconSize: CGFloat = 24\n@Environment(\\.dynamicTypeSize)\nprivate var typeSize\n\nlet layout = typeSize.isAccessibilitySize\n    ? AnyLayout(VStackLayout(alignment: .leading))\n    : AnyLayout(HStackLayout())\n\nlayout {\n    Image(systemName: \"star.fill\")\n        .frame(width: iconSize, height: iconSize)\n    Text(\"Premium Wireless Headphones\")\n    if !typeSize.isAccessibilitySize { Spacer() }\n    Text(\"$299.99\")\n        .bold()\n}\n// Layout adapts gracefully at all sizes ✅"
+    },
+    {
+        "id": "lists-with-actions",
+        "title": "List with Actions",
+        "category": "listsAndNavigation",
+        "difficulty": "intermediate",
+        "shortDescription": "Swipe actions on list rows must be discoverable by VoiceOver.",
+        "badDescription": "A list uses custom swipe gesture recognizers for delete and archive actions. VoiceOver users can't perform swipe gestures (swipe is used for navigation), so these actions are completely unreachable.",
+        "fixedDescription": "The list uses SwiftUI's built-in .swipeActions modifier, which automatically exposes actions to VoiceOver via the Actions rotor. Custom accessibilityAction entries are also added as fallback.",
+        "developerNotes": "SwiftUI's .swipeActions modifier automatically integrates with VoiceOver. Avoid custom gesture recognizers for list actions. If you must use custom gestures, always provide equivalent accessibilityAction(named:) entries.",
+        "accessibilityAPIs": [".swipeActions", "accessibilityAction(named:)", "accessibilityCustomContent"],
+        "testingTips": [
+            "Enable VoiceOver and navigate to a list row.",
+            "Use the Actions rotor (two-finger rotate to 'Actions', swipe up/down).",
+            "In the Bad version, no actions are available.",
+            "In the Fixed version, Delete and Archive appear in the Actions rotor."
+        ],
+        "badCodeSnippet": "List {\n    ForEach(items) { item in\n        Text(item.name)\n            .gesture(\n                DragGesture()\n                    .onEnded { _ in delete(item) }\n            )\n    }\n}\n// Custom gestures are invisible to VoiceOver ❌",
+        "fixedCodeSnippet": "List {\n    ForEach(items) { item in\n        Text(item.name)\n            .swipeActions(edge: .trailing) {\n                Button(role: .destructive) {\n                    delete(item)\n                } label: {\n                    Label(\"Delete\", systemImage: \"trash\")\n                }\n            }\n            .swipeActions(edge: .leading) {\n                Button {\n                    archive(item)\n                } label: {\n                    Label(\"Archive\",\n                          systemImage: \"archivebox\")\n                }\n                .tint(.blue)\n            }\n    }\n}\n// .swipeActions integrates with VoiceOver ✅"
+    },
+    {
+        "id": "lists-focus-order",
+        "title": "Custom Row Focus Order",
+        "category": "listsAndNavigation",
+        "difficulty": "beginner",
+        "shortDescription": "VoiceOver reading order must match visual layout expectations.",
+        "badDescription": "A custom row has elements positioned with offsets and ZStack layering. VoiceOver reads them in code order (top-to-bottom in the body), which doesn't match the visual layout. Users hear price before title.",
+        "fixedDescription": "Using accessibilitySortPriority, the reading order is corrected to match visual expectations: title first, then description, then price.",
+        "developerNotes": "VoiceOver reads elements in code order by default. When your visual layout doesn't match code order (common with ZStack, overlay, absolute positioning), use accessibilitySortPriority to fix the reading sequence. Higher values are read first.",
+        "accessibilityAPIs": ["accessibilitySortPriority"],
+        "testingTips": [
+            "Enable VoiceOver and swipe through the row.",
+            "Note the order VoiceOver reads elements.",
+            "In the Bad version, the order is jumbled (price → title → description).",
+            "In the Fixed version, the order is logical (title → description → price)."
+        ],
+        "badCodeSnippet": "ZStack(alignment: .topTrailing) {\n    Text(\"$29.99\")  // Read first!\n        .bold()\n    VStack(alignment: .leading) {\n        Text(\"Product Title\")  // Read second\n        Text(\"Description\")  // Read third\n    }\n}\n// VoiceOver reads: price, title, description ❌",
+        "fixedCodeSnippet": "ZStack(alignment: .topTrailing) {\n    Text(\"$29.99\")\n        .bold()\n        .accessibilitySortPriority(1)\n    VStack(alignment: .leading) {\n        Text(\"Product Title\")\n            .accessibilitySortPriority(3)\n        Text(\"Description\")\n            .accessibilitySortPriority(2)\n    }\n}\n// VoiceOver reads: title, description, price ✅"
+    },
+    {
+        "id": "lists-section-headers",
+        "title": "Section Headers",
+        "category": "listsAndNavigation",
+        "difficulty": "beginner",
+        "shortDescription": "Section headers need the .isHeader trait for VoiceOver rotor navigation.",
+        "badDescription": "Custom section headers are styled with .font(.headline) but lack the .isHeader accessibility trait. VoiceOver's Headings rotor can't detect them, so users can't quickly jump between sections.",
+        "fixedDescription": "Headers use accessibilityAddTraits(.isHeader) so they appear in VoiceOver's Headings rotor. Users can quickly jump between sections by rotating to the Headings rotor and swiping up/down.",
+        "developerNotes": "SwiftUI's Section { } header: { } automatically adds the header trait. But if you're building custom headers (e.g., styled Text views), you must manually add .accessibilityAddTraits(.isHeader). This enables the Headings rotor for quick section navigation.",
+        "accessibilityAPIs": ["accessibilityAddTraits(.isHeader)", "Section(header:)"],
+        "testingTips": [
+            "Enable VoiceOver and use the Headings rotor (two-finger rotate until 'Headings').",
+            "Swipe up/down to jump between headings.",
+            "In the Bad version, no headings are found — 'No headings found'.",
+            "In the Fixed version, VoiceOver jumps to each section header."
+        ],
+        "badCodeSnippet": "VStack(alignment: .leading) {\n    Text(\"Settings\")\n        .font(.headline)\n        .padding(.top)\n    Toggle(\"Dark Mode\", isOn: $darkMode)\n    Toggle(\"Notifications\", isOn: $notifs)\n\n    Text(\"Account\")\n        .font(.headline)\n        .padding(.top)\n    Text(\"john@example.com\")\n}\n// Headings rotor: \"No headings found\" ❌",
+        "fixedCodeSnippet": "VStack(alignment: .leading) {\n    Text(\"Settings\")\n        .font(.headline)\n        .padding(.top)\n        .accessibilityAddTraits(.isHeader)\n    Toggle(\"Dark Mode\", isOn: $darkMode)\n    Toggle(\"Notifications\", isOn: $notifs)\n\n    Text(\"Account\")\n        .font(.headline)\n        .padding(.top)\n        .accessibilityAddTraits(.isHeader)\n    Text(\"john@example.com\")\n}\n// Headings rotor: jumps between sections ✅"
+    },
+    {
+        "id": "media-play-pause",
+        "title": "Play/Pause Button",
+        "category": "mediaControls",
+        "difficulty": "intermediate",
+        "shortDescription": "Play/pause buttons must announce their current state and action.",
+        "badDescription": "A play/pause toggle uses different SF Symbols for each state, but VoiceOver just reads the symbol name ('play.fill, button' or 'pause.fill, button'). The user can't confidently know the current playback state.",
+        "fixedDescription": "The button's accessibilityLabel reflects the available action ('Play' when paused, 'Pause' when playing). An accessibilityHint describes what will happen.",
+        "developerNotes": "For media controls, the label should describe the ACTION (what tapping will do), not the STATE. 'Pause' means 'tap to pause' (currently playing). Also add .startsMediaSession trait when appropriate.",
+        "accessibilityAPIs": ["accessibilityLabel", "accessibilityHint", "accessibilityAddTraits(.startsMediaSession)"],
+        "testingTips": [
+            "Enable VoiceOver and navigate to the play/pause button.",
+            "Double-tap to toggle playback.",
+            "In the Bad version, VoiceOver reads 'play.fill' or 'pause.fill' — confusing.",
+            "In the Fixed version, VoiceOver reads 'Play' or 'Pause' with clear hints."
+        ],
+        "badCodeSnippet": "Button(action: { isPlaying.toggle() }) {\n    Image(systemName:\n        isPlaying ? \"pause.fill\" : \"play.fill\")\n        .font(.title)\n}\n// VoiceOver: \"pause.fill, button\" —\n//   meaningless ❌",
+        "fixedCodeSnippet": "Button(action: { isPlaying.toggle() }) {\n    Image(systemName:\n        isPlaying ? \"pause.fill\" : \"play.fill\")\n        .font(.title)\n}\n.accessibilityLabel(isPlaying ? \"Pause\" : \"Play\")\n.accessibilityHint(\n    isPlaying\n        ? \"Pauses the current track\"\n        : \"Resumes playback\"\n)\n// VoiceOver: \"Play, button. Resumes playback\" ✅"
+    },
+    {
+        "id": "media-progress",
+        "title": "Progress Indicator",
+        "category": "mediaControls",
+        "difficulty": "beginner",
+        "shortDescription": "Progress bars must announce their value and purpose to screen readers.",
+        "badDescription": "A ProgressView shows upload progress visually, but VoiceOver gives only a generic announcement like 'Progress' with no indication of the actual value or what's being tracked.",
+        "fixedDescription": "The ProgressView has a clear accessibilityLabel and accessibilityValue that communicates both what's happening and how far along it is.",
+        "developerNotes": "ProgressView has some built-in accessibility, but it's often insufficient. Always add accessibilityLabel (what's progressing) and accessibilityValue (current progress in human terms). For indeterminate progress, announce the activity ('Loading photos...').",
+        "accessibilityAPIs": ["accessibilityLabel", "accessibilityValue", "ProgressView"],
+        "testingTips": [
+            "Enable VoiceOver and navigate to the progress indicator.",
+            "In the Bad version, VoiceOver reads 'Progress' with no useful info.",
+            "In the Fixed version, VoiceOver reads 'Uploading photos, 65 percent complete'.",
+            "Wait for progress to change and verify VoiceOver updates."
+        ],
+        "badCodeSnippet": "VStack {\n    Text(\"Uploading...\")\n    ProgressView(value: progress, total: 1.0)\n}\n// VoiceOver: \"Progress\" — what progress? ❌",
+        "fixedCodeSnippet": "VStack {\n    Text(\"Uploading...\")\n    ProgressView(value: progress, total: 1.0)\n        .accessibilityLabel(\"Uploading photos\")\n        .accessibilityValue(\n            \"\\(Int(progress * 100)) percent complete\"\n        )\n}\n// VoiceOver: \"Uploading photos,\n//   65 percent complete\" ✅"
+    },
+    {
+        "id": "media-volume-slider",
+        "title": "Volume Slider",
+        "category": "mediaControls",
+        "difficulty": "intermediate",
+        "shortDescription": "Custom sliders need accessibilityAdjustableAction for VoiceOver control.",
+        "badDescription": "A custom volume slider built with DragGesture has no accessibility support. VoiceOver users can't interact with it at all — there's no adjustable trait, no value announcement, and no way to increment/decrement.",
+        "fixedDescription": "The custom slider adds accessibilityAdjustableAction for increment/decrement, accessibilityValue for the current level, and accessibilityLabel describing the control.",
+        "developerNotes": "If you build a custom slider or adjustable control, you must implement accessibilityAdjustableAction. This lets VoiceOver users swipe up/down to change the value. Always pair with accessibilityValue to announce the current state. Consider using accessibilityRepresentation with a native Slider instead.",
+        "accessibilityAPIs": ["accessibilityAdjustableAction", "accessibilityValue", "accessibilityLabel", "accessibilityAddTraits"],
+        "testingTips": [
+            "Enable VoiceOver and navigate to the volume control.",
+            "In the Bad version, VoiceOver can't interact with the slider at all.",
+            "In the Fixed version, swipe up to increase volume, swipe down to decrease.",
+            "Verify VoiceOver announces the updated volume after each adjustment."
+        ],
+        "badCodeSnippet": "// Custom slider with DragGesture only\nRoundedRectangle(cornerRadius: 4)\n    .fill(Color.blue)\n    .frame(\n        width: CGFloat(volume / 100) * 200,\n        height: 8\n    )\n    .gesture(\n        DragGesture()\n            .onChanged { value in\n                volume = /* ... */\n            }\n    )\n// VoiceOver: completely unreachable ❌",
+        "fixedCodeSnippet": "// Custom slider with full accessibility\nRoundedRectangle(cornerRadius: 4)\n    .fill(Color.blue)\n    .frame(\n        width: CGFloat(volume / 100) * 200,\n        height: 8\n    )\n    .gesture(\n        DragGesture()\n            .onChanged { value in\n                volume = /* ... */\n            }\n    )\n    .accessibilityLabel(\"Volume\")\n    .accessibilityValue(\"\\(Int(volume)) percent\")\n    .accessibilityAdjustableAction { direction in\n        switch direction {\n        case .increment:\n            volume = min(volume + 10, 100)\n        case .decrement:\n            volume = max(volume - 10, 0)\n        @unknown default: break\n        }\n    }\n// VoiceOver: \"Volume, 70%, adjustable\" ✅"
+    },
+    {
+        "id": "custom-star-rating",
+        "title": "Star Rating",
+        "category": "customControls",
+        "difficulty": "advanced",
+        "shortDescription": "Custom rating controls need complete accessibility: value, label, and adjustable action.",
+        "badDescription": "A star rating control renders 5 star buttons. VoiceOver reads each star as a separate 'star, button' element (5 swipes). No overall rating value is communicated, and there's no efficient way to adjust the rating.",
+        "fixedDescription": "The entire star group is a single accessible element with a clear label ('Rating'), a descriptive value ('3 out of 5 stars'), and adjustableAction for increment/decrement.",
+        "developerNotes": "Custom rating controls should be a SINGLE accessible element, not 5 separate buttons. Use accessibilityElement(children: .ignore) to hide individual stars, then add a comprehensive label, value, and adjustableAction. This pattern applies to any custom compound control.",
+        "accessibilityAPIs": ["accessibilityElement(children: .ignore)", "accessibilityLabel", "accessibilityValue", "accessibilityAdjustableAction"],
+        "testingTips": [
+            "Enable VoiceOver and navigate to the star rating.",
+            "In the Bad version, each star is separate — 5 swipes for one control.",
+            "In the Fixed version, it's one element: 'Rating, 3 out of 5 stars, adjustable'.",
+            "Swipe up/down to increment/decrement the rating."
+        ],
+        "badCodeSnippet": "HStack {\n    ForEach(1...5, id: \\.self) { star in\n        Button(action: { rating = star }) {\n            Image(systemName:\n                star <= rating\n                    ? \"star.fill\" : \"star\")\n        }\n    }\n}\n// VoiceOver: 5 separate \"star, button\" elements ❌",
+        "fixedCodeSnippet": "HStack {\n    ForEach(1...5, id: \\.self) { star in\n        Image(systemName:\n            star <= rating\n                ? \"star.fill\" : \"star\")\n            .foregroundStyle(\n                star <= rating ? .yellow : .gray)\n    }\n}\n.accessibilityElement(children: .ignore)\n.accessibilityLabel(\"Rating\")\n.accessibilityValue(\"\\(rating) out of 5 stars\")\n.accessibilityAdjustableAction { direction in\n    switch direction {\n    case .increment:\n        rating = min(rating + 1, 5)\n    case .decrement:\n        rating = max(rating - 1, 1)\n    @unknown default: break\n    }\n}\n// VoiceOver: \"Rating, 3 out of 5, adjustable\" ✅"
+    },
+    {
+        "id": "custom-toggle",
+        "title": "Custom Toggle",
+        "category": "customControls",
+        "difficulty": "intermediate",
+        "shortDescription": "Custom toggles must expose their on/off state and toggle trait.",
+        "badDescription": "A custom toggle built with a circle and onTapGesture changes color between green and gray. VoiceOver doesn't know it's a toggle, can't read its state, and may not be able to activate it.",
+        "fixedDescription": "The custom toggle uses accessibilityRepresentation with a native Toggle, giving it proper traits, state communication, and activation behavior automatically.",
+        "developerNotes": "accessibilityRepresentation is the cleanest way to make custom controls accessible. It replaces the accessibility tree for your custom view with a standard SwiftUI control. VoiceOver users get familiar behavior without you manually adding traits, values, and actions.",
+        "accessibilityAPIs": ["accessibilityRepresentation", "Toggle", "accessibilityLabel", "accessibilityAddTraits"],
+        "testingTips": [
+            "Enable VoiceOver and navigate to the toggle.",
+            "In the Bad version, VoiceOver reads it as an image or generic element.",
+            "In the Fixed version, VoiceOver reads 'Notifications, switch button, on'.",
+            "Double-tap to toggle and verify VoiceOver announces the state change."
+        ],
+        "badCodeSnippet": "Circle()\n    .fill(isEnabled ? Color.green : Color.gray)\n    .frame(width: 50, height: 30)\n    .onTapGesture {\n        isEnabled.toggle()\n    }\n// VoiceOver: no trait, no state, no label ❌",
+        "fixedCodeSnippet": "Circle()\n    .fill(isEnabled ? Color.green : Color.gray)\n    .frame(width: 50, height: 30)\n    .onTapGesture {\n        isEnabled.toggle()\n    }\n    .accessibilityRepresentation {\n        Toggle(\"Notifications\", isOn: $isEnabled)\n    }\n// VoiceOver: \"Notifications, switch button,\n//   on\" — behaves like native Toggle ✅"
+    },
+    {
+        "id": "custom-stepper",
+        "title": "Custom Stepper",
+        "category": "customControls",
+        "difficulty": "intermediate",
+        "shortDescription": "Custom steppers need adjustable actions for VoiceOver increment/decrement.",
+        "badDescription": "A custom stepper with – and + buttons renders as separate elements. VoiceOver users must swipe to find each button individually. The overall purpose and current value aren't communicated as a group.",
+        "fixedDescription": "The stepper is a single accessible element with adjustableAction. VoiceOver users swipe up/down to increment/decrement, with the value announced after each change.",
+        "developerNotes": "Custom steppers should follow the same pattern as star ratings: group as one element, add adjustableAction, and announce the value. Alternatively, use accessibilityRepresentation with a native Stepper for the simplest approach.",
+        "accessibilityAPIs": ["accessibilityElement(children: .ignore)", "accessibilityAdjustableAction", "accessibilityValue", "accessibilityLabel"],
+        "testingTips": [
+            "Enable VoiceOver and navigate to the stepper.",
+            "In the Bad version, – and + are separate buttons with no grouped context.",
+            "In the Fixed version, it's one element: 'Quantity, 3, adjustable'.",
+            "Swipe up to increment, down to decrement."
+        ],
+        "badCodeSnippet": "HStack {\n    Button(\"−\") { count -= 1 }\n    Text(\"\\(count)\")\n        .frame(width: 40)\n    Button(\"+\") { count += 1 }\n}\n// VoiceOver: 3 separate elements\n//   \"minus, button\" \"3\" \"plus, button\" ❌",
+        "fixedCodeSnippet": "HStack {\n    Button(\"−\") { count -= 1 }\n    Text(\"\\(count)\")\n        .frame(width: 40)\n    Button(\"+\") { count += 1 }\n}\n.accessibilityElement(children: .ignore)\n.accessibilityLabel(\"Quantity\")\n.accessibilityValue(\"\\(count)\")\n.accessibilityAdjustableAction { direction in\n    switch direction {\n    case .increment: count += 1\n    case .decrement: count = max(0, count - 1)\n    @unknown default: break\n    }\n}\n// VoiceOver: \"Quantity, 3, adjustable\" ✅"
+    }
+]

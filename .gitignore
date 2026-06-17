@@ -1,0 +1,64 @@
+# Xcode / iOS Gitignore
+# References: https://github.com/github/gitignore/blob/main/Swift.gitignore
+
+# Build results
+build/
+DerivedData/
+
+# Playgrounds
+*.playground
+
+# Xcode project files
+# Avoid committing personal settings
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata/
+
+# Xcode Server
+.xccheckpoints/
+
+# Xcode Workspace
+# Avoid committing personal workspace settings
+*.xcworkspace
+!default.xcworkspace
+*.xcworkspacedata
+
+# Swift Package Manager
+# Ignore build artifacts and package checkouts
+.build/
+Packages/
+Package.pins
+Package.resolved
+.swiftpm/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Thumbnails
+._*
+
+# Files that might be created by other editors or tools
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# Code coverage
+*.gcno
